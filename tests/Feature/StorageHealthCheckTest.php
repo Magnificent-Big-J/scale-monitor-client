@@ -46,7 +46,10 @@ class StorageHealthCheckTest extends TestCase
                 $this->assertStringStartsWith('.scale-monitor/probes/', $object);
                 $path = $object;
                 $payload = $content;
-                if ($mode === 'exception') throw new \RuntimeException('credentials must never appear');
+                if ($mode === 'exception') {
+                    throw new \RuntimeException('credentials must never appear');
+                }
+
                 return $mode !== 'write';
             });
             if (! in_array($mode, ['write', 'exception'])) {
@@ -56,7 +59,10 @@ class StorageHealthCheckTest extends TestCase
             }
             $disk->shouldReceive('delete')->once()->andReturnUsing(function ($object) use ($mode, &$path) {
                 $this->assertSame($path, $object);
-                if ($mode === 'cleanup_exception') throw new \RuntimeException('private endpoint');
+                if ($mode === 'cleanup_exception') {
+                    throw new \RuntimeException('private endpoint');
+                }
+
                 return $mode !== 'cleanup';
             });
             Storage::shouldReceive('build')->once()->withArgs(function ($config) {

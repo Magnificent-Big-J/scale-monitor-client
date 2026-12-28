@@ -45,7 +45,6 @@ class VerifyScaleMonitorSignature
             return response()->json(['error' => 'bad_signature'], 401);
         }
 
-
         $signature = (string) $request->header(ScaleMonitorSignature::HEADER_SIGNATURE);
         $pathWithQuery = $request->getRequestUri();
 

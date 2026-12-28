@@ -2,6 +2,7 @@
 
 namespace Rainwaves\ScaleMonitorClient\Tests\Feature;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -68,7 +69,7 @@ class VerifyScaleMonitorSignatureTest extends TestCase
         $nonce = (string) Str::uuid();
 
         $this->signedGet('/probe', overrides: ['nonce' => $nonce, 'signature' => 'v1=bad'])->assertStatus(401);
-        $this->assertFalse(\Illuminate\Support\Facades\Cache::has("scale-monitor:nonce:{$nonce}"));
+        $this->assertFalse(Cache::has("scale-monitor:nonce:{$nonce}"));
         $this->signedGet('/probe', overrides: ['nonce' => $nonce])->assertOk();
     }
 

@@ -1,0 +1,19 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - src
+
+    # Same level as the Scale Monitor server.
+    level: 5
+
+    ignoreErrors:
+        # Host apps use this trait in their own exception handler; nothing in the package does.
+        -
+            identifier: trait.unused
+            path: src/Exceptions/ReportsToScaleMonitor.php
+        # Deliberate: bare required_env names keep their legacy env() lookup (see the class doc).
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: src/HealthChecks/RequiredEnvHealthCheck.php

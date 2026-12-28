@@ -35,6 +35,12 @@ jobs:
       - name: Check PHP syntax
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
 
+      - name: Check code style
+        run: vendor/bin/pint --test
+
+      - name: Static analysis
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
       - name: Run tests
         run: vendor/bin/phpunit --colors=never
 

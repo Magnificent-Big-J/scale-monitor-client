@@ -8,7 +8,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Jobs\SyncJob;
-use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -21,7 +20,7 @@ use Throwable;
 /** One attempt per execution. Only actual asynchronous jobs may be released. */
 class PushScaleMonitorTelemetry implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable;
 
     public int $tries = 3;
 
@@ -48,6 +47,14 @@ class PushScaleMonitorTelemetry implements ShouldQueue
             $secret = config('scale-monitor.secret');
             if ($baseUrl === '' || empty($keyId) || empty($secret)) {
                 $this->outcome('rejected', 'not_configured');
+
+                return;
+            }
+            // The body carries diagnostics and the request carries the key ID
+            // and a replayable signature: never send them in clear text
+            // outside local development and tests.
+            if (! str_starts_with(strtolower($baseUrl), 'https://') && ! app()->environment('local', 'testing')) {
+                $this->outcome('rejected', 'insecure_base_url');
 
                 return;
             }
