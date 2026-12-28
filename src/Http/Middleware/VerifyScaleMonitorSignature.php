@@ -45,15 +45,18 @@ class VerifyScaleMonitorSignature
             return response()->json(['error' => 'bad_signature'], 401);
         }
 
-        if (! Cache::add("scale-monitor:nonce:{$nonce}", 1, 600)) {
-            return response()->json(['error' => 'replayed_nonce'], 401);
-        }
 
         $signature = (string) $request->header(ScaleMonitorSignature::HEADER_SIGNATURE);
         $pathWithQuery = $request->getRequestUri();
 
         if (! ScaleMonitorSignature::matches($secret, $signature, $request->method(), $pathWithQuery, $timestamp, $nonce, (string) $request->getContent())) {
             return response()->json(['error' => 'bad_signature'], 401);
+        }
+
+        // Claim the nonce only after the signature verifies, so unauthenticated
+        // callers cannot fill the cache with nonces of their own choosing.
+        if (! Cache::add("scale-monitor:nonce:{$nonce}", 1, 600)) {
+            return response()->json(['error' => 'replayed_nonce'], 401);
         }
 
         return $next($request);

@@ -29,7 +29,7 @@ class PushScaleMonitorTelemetry implements ShouldQueue
     {
         $this->payload['event_id'] ??= (string) Str::uuid();
         $this->payload['occurred_at'] ??= now()->utc()->toIso8601String();
-        if (($release = env('APP_RELEASE')) && ! isset($this->payload['release'])) {
+        if (($release = config('scale-monitor.release')) && ! isset($this->payload['release'])) {
             $this->payload['release'] = $release;
         }
         $this->payload = Redactor::payload($endpoint, $this->payload);

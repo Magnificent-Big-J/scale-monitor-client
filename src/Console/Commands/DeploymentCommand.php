@@ -25,7 +25,7 @@ class DeploymentCommand extends Command
 
     public function handle(ScaleMonitor $scaleMonitor): int
     {
-        $release = $this->option('release') ?: env('APP_RELEASE');
+        $release = $this->option('release') ?: config('scale-monitor.release');
 
         if (empty($release)) {
             $this->warn('No release identifier available (pass --release or set APP_RELEASE) — skipping.');

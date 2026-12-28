@@ -30,7 +30,7 @@ class HealthController
             'schema_version' => '1.0',
             'application' => config('scale-monitor.application'),
             'environment' => config('scale-monitor.environment'),
-            'release' => env('APP_RELEASE'),
+            'release' => config('scale-monitor.release'),
             'status' => $overall,
             'observed_at' => now()->toIso8601String(),
             'checks' => array_map(fn ($c) => $c->toArray(), $checks),
