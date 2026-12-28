@@ -110,6 +110,22 @@ app(HealthCheckRegistry::class)->registerCheck('google_maps', function () {
 });
 ```
 
+### Required settings check
+
+`APP_KEY` is always checked. List anything else your app needs in `required_env` in your
+published `config/scale-monitor.php`:
+
+```php
+'required_env' => [
+    'services.stripe.secret', // contains a dot: read with config()
+    'MAIL_FROM_ADDRESS',      // bare name: read with env()
+],
+```
+
+Prefer config keys. Laravel's `env()` returns `null` once `php artisan config:cache` has run, so
+a bare name reports as missing in any deploy that caches config, even when the variable is set.
+Bare names keep their old behaviour only for backward compatibility.
+
 ## Dependency vulnerability checks (automatic)
 
 From v1.4.0 the package registers a signed `GET /api/monitoring/v1/dependencies` route. Scale
