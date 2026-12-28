@@ -39,6 +39,12 @@ class PingCommand extends Command
             return self::FAILURE;
         }
 
+        if (! str_starts_with(strtolower($baseUrl), 'https://') && ! app()->environment('local', 'testing')) {
+            $this->error('base_url must use https:// outside local and testing environments.');
+
+            return self::FAILURE;
+        }
+
         $path = '/api/v1/telemetry/ping';
         $timestamp = (string) time();
         $nonce = (string) Str::uuid();

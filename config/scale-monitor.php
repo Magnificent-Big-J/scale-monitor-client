@@ -57,6 +57,11 @@ return [
 
     'queue' => env('SCALE_MONITOR_QUEUE', 'default'),
 
+    // Release identifier attached to telemetry and the health payload. Read
+    // here, not with env() at runtime: env() returns null once the host app
+    // runs `php artisan config:cache`.
+    'release' => env('APP_RELEASE'),
+
     // Read-only runtime/queue evidence accompanies scheduler heartbeats.
     'runtime_metadata' => (bool) env('SCALE_MONITOR_RUNTIME_METADATA', true),
 

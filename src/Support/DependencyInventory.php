@@ -115,6 +115,6 @@ class DependencyInventory
     {
         $release = basename(realpath($basePath) ?: $basePath);
 
-        return preg_match('/^[a-f0-9]{40}$/i', $release) ? strtolower($release) : (env('APP_RELEASE') ?: null);
+        return preg_match('/^[a-f0-9]{40}$/i', $release) ? strtolower($release) : (config('scale-monitor.release') ?: null);
     }
 }

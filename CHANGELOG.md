@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.5.1 — 2026-12-28: security review fixes
+
+- Read the release identifier from the new `scale-monitor.release` config key (`APP_RELEASE`) instead of calling `env()` at runtime, which returned `null` after `php artisan config:cache`.
+- `VerifyScaleMonitorSignature` claims the nonce only after the HMAC verifies, so an unsigned request can no longer burn a nonce the real caller is about to use. Replays of a signed request are still rejected.
+- `RequiredEnvHealthCheck`: entries in `required_env` containing a dot (`services.stripe.secret`) are read with `config()` and survive `config:cache`. Bare names keep the `env()` lookup for backward compatibility; the README explains why to prefer config keys.
+- Refuse a non-HTTPS `base_url` outside the `local` and `testing` environments. Telemetry records `rejected` / `insecure_base_url` and sends nothing; `scale-monitor:ping` fails.
+- Declare the `illuminate/cache` and `illuminate/database` dependencies the package already used, and simplify the PHP constraint to `^8.3`.
+- Remove the unused `SerializesModels` trait from `PushScaleMonitorTelemetry`. Queued jobs serialized by v1.5.0 still unserialize: the job never held models.
+- `SECURITY.md` now points to GitHub private vulnerability reporting. README: drop internal planning references, say that the health route must be registered by the host app (the dependencies route is automatic), and document `release`, `required_env` and the always-on built-in redaction keys.
+- CI: pin GitHub Actions to commit SHAs, and add Pint (`--test`) and PHPStan/Larastan level 5 to the quality job.
+- Report `client_version` 1.5.1 when Composer's installed version is unavailable.
+
 ## v1.5.0 — 2026-10-22: R04 delivery reliability, R06 sender boundaries
 
 - Retry transient failures only in real asynchronous workers, with bounded attempts/delays, jitter, stable event identity/body/occurrence and fresh signatures. Keep synchronous sends/deploy markers single-attempt and fail-open; refuse redirects and count only HTTP 202 as acceptance.

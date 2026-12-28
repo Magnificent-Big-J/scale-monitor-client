@@ -10,7 +10,9 @@ Security fixes are provided for the latest stable major release.
 
 ## Reporting A Vulnerability
 
-Report suspected vulnerabilities privately by emailing the package maintainer listed in `composer.json`.
+Report suspected vulnerabilities privately through GitHub's private vulnerability reporting:
+open the repository's **Security** tab and choose **Report a vulnerability**. Please do not open a
+public issue.
 
 Please include:
 

@@ -45,6 +45,14 @@ class HealthControllerTest extends TestCase
         $this->assertSame('HEALTH_GROUP_EXCEPTION', $checks->firstWhere('key', 'throwing-group')['error_code']);
     }
 
+    public function test_the_release_is_read_from_config_not_env(): void
+    {
+        putenv('APP_RELEASE');
+        config(['scale-monitor.release' => 'rel-from-config']);
+
+        $this->getJson('/health')->assertOk()->assertJsonPath('release', 'rel-from-config');
+    }
+
     public function test_the_payload_has_the_documented_shape(): void
     {
         config(['scale-monitor.application' => 'test-app', 'scale-monitor.environment' => 'testing']);

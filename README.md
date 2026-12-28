@@ -1,9 +1,7 @@
 # rainwaves/scale-monitor-client
 
 Laravel client for [Scale Monitor](https://monitor.codescaletech.co.za), Code Scale Tech's central
-operational monitoring platform. Extracted from Smart Helpers Center's own hand-written integration
-(`Shc` repo, SM-306) once it was proven working in production, per
-`Planning/14-phased-backlog.md`'s own sequencing.
+operational monitoring platform.
 
 Ships **off by default** (shadow mode) — installing it changes nothing about your app's behaviour
 until you set `SCALE_MONITOR_ENABLED=true` and configure a real `TelemetryClient` credential.
@@ -88,6 +86,9 @@ php artisan scale-monitor:ping
 
 ## Serving the deep-health pull (full integration mode only)
 
+The health route is **not** registered for you (unlike the dependencies route below). Add it
+yourself, behind the package's signature middleware:
+
 ```php
 // routes/api.php
 Route::get('/monitoring/v1/health', \Rainwaves\ScaleMonitorClient\Http\Controllers\HealthController::class)
@@ -110,6 +111,22 @@ app(HealthCheckRegistry::class)->registerCheck('google_maps', function () {
 });
 ```
 
+### Required settings check
+
+`APP_KEY` is always checked. List anything else your app needs in `required_env` in your
+published `config/scale-monitor.php`:
+
+```php
+'required_env' => [
+    'services.stripe.secret', // contains a dot: read with config()
+    'MAIL_FROM_ADDRESS',      // bare name: read with env()
+],
+```
+
+Prefer config keys. Laravel's `env()` returns `null` once `php artisan config:cache` has run, so
+a bare name reports as missing in any deploy that caches config, even when the variable is set.
+Bare names keep their old behaviour only for backward compatibility.
+
 ## Dependency vulnerability checks (automatic)
 
 From v1.4.0 the package registers a signed `GET /api/monitoring/v1/dependencies` route. Scale
@@ -121,9 +138,21 @@ configure; set `SCALE_MONITOR_DEPENDENCIES_ROUTE=false` to turn it off.
 ## Configuration reference
 
 See [`config/scale-monitor.php`](config/scale-monitor.php) — every key is documented inline:
-`enabled`, `base_url`, `key_id`/`secret`, `application`/`environment`, `timeouts`, `retries`,
-`queue`, `redaction` (additional keys masked in outbound diagnostic payloads), `report_exceptions`
-(`min_severity`, `sampling`), `heartbeats.queues`.
+`enabled`, `base_url`, `key_id`/`secret`, `application`/`environment`, `release`, `timeouts`,
+`retries`, `queue`, `redaction`, `required_env`, `report_exceptions` (`min_severity`,
+`sampling`), `heartbeats.queues`.
+
+- `base_url` must use `https://`. Outside the `local` and `testing` environments, a plain
+  `http://` URL is refused: nothing is sent and the delivery outcome is recorded as
+  `rejected` / `insecure_base_url`. `scale-monitor:ping` fails with an error instead.
+- `release` (from `APP_RELEASE`) is attached to telemetry, the health payload and deployment
+  markers. It is read from config, so it keeps working after `php artisan config:cache`.
+- `redaction` lists keys to mask **in addition to** the built-in list, which always applies
+  and cannot be turned off. Built-in keys include `password`, `token`, `secret`,
+  `authorization`, `cookie`, `email`, `phone`, `address`, `name`, `first_name`, `last_name`,
+  `code`, `otp`, `id_number`, `card_number`, `body` and `args`; see
+  [`src/Support/Redactor.php`](src/Support/Redactor.php) for the full list. Keys match
+  case-insensitively at any depth.
 
 ## Testing
 

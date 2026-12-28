@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Orchestra\Testbench\TestCase;
 use Rainwaves\ScaleMonitorClient\Jobs\PushScaleMonitorTelemetry;
 use Rainwaves\ScaleMonitorClient\ScaleMonitorServiceProvider;
+use Rainwaves\ScaleMonitorClient\Support\DeliveryStatus;
 use Rainwaves\ScaleMonitorClient\Support\ScaleMonitorSignature;
 
 class PushScaleMonitorTelemetryTest extends TestCase
@@ -55,6 +56,42 @@ class PushScaleMonitorTelemetryTest extends TestCase
         Http::fake();
 
         (new PushScaleMonitorTelemetry('heartbeat', ['key' => 'scheduler']))->handle();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_a_plain_http_base_url_is_refused_outside_local_and_testing(): void
+    {
+        $this->app['env'] = 'production';
+        config(['scale-monitor.base_url' => 'http://monitor.test']);
+        Http::fake();
+
+        (new PushScaleMonitorTelemetry('heartbeat', ['key' => 'scheduler']))->handle();
+
+        Http::assertNothingSent();
+        $last = app(DeliveryStatus::class)->read()['last'];
+        $this->assertSame('rejected', $last['outcome']);
+        $this->assertSame('insecure_base_url', $last['category']);
+    }
+
+    public function test_a_plain_http_base_url_is_allowed_in_local_development(): void
+    {
+        $this->app['env'] = 'local';
+        config(['scale-monitor.base_url' => 'http://monitor.test']);
+        Http::fake(['monitor.test/*' => Http::response(['data' => []], 202)]);
+
+        (new PushScaleMonitorTelemetry('heartbeat', ['key' => 'scheduler']))->handle();
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_ping_refuses_a_plain_http_base_url_in_production(): void
+    {
+        $this->app['env'] = 'production';
+        config(['scale-monitor.base_url' => 'http://monitor.test']);
+        Http::fake();
+
+        $this->artisan('scale-monitor:ping')->assertFailed();
 
         Http::assertNothingSent();
     }

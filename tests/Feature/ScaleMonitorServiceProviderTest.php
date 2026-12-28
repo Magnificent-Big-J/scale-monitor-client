@@ -2,6 +2,7 @@
 
 namespace Rainwaves\ScaleMonitorClient\Tests\Feature;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Orchestra\Testbench\TestCase;
 use Rainwaves\ScaleMonitorClient\ScaleMonitor;
 use Rainwaves\ScaleMonitorClient\ScaleMonitorServiceProvider;
@@ -47,7 +48,7 @@ class ScaleMonitorServiceProviderTest extends TestCase
 
     public function test_shadow_mode_does_not_install_a_local_schedule(): void
     {
-        $events = collect($this->app->make(\Illuminate\Console\Scheduling\Schedule::class)->events());
+        $events = collect($this->app->make(Schedule::class)->events());
         $this->assertCount(0, $events->where('description', 'scale-monitor:measure-scheduler'));
     }
 }

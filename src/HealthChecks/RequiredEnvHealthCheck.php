@@ -11,6 +11,13 @@ use Rainwaves\ScaleMonitorClient\Support\CheckResult;
  * host app's own list — config('scale-monitor.required_env', []) — since
  * this package has no way to know which other env vars a given app
  * actually depends on.
+ *
+ * An entry containing a dot (`services.stripe.secret`) is read with config(),
+ * which keeps working after `php artisan config:cache`. A bare name
+ * (`STRIPE_SECRET`) is read with env(), which returns null once config is
+ * cached, so it reports missing in most production deploys. Bare names are
+ * kept only for backward compatibility; env var names never contain dots, so
+ * the two forms can't collide.
  */
 class RequiredEnvHealthCheck implements HealthCheck
 {
@@ -28,7 +35,9 @@ class RequiredEnvHealthCheck implements HealthCheck
         }
 
         foreach (config('scale-monitor.required_env', []) as $variable) {
-            if (blank(env($variable))) {
+            $value = str_contains($variable, '.') ? config($variable) : env($variable);
+
+            if (blank($value)) {
                 $missing[] = $variable;
             }
         }
